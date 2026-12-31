@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Rootillion — Daily IT Dive</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #0a1628;
+    --panel: #112240;
+    --accent: #64ffda;
+    --text: #e6f1ff;
+    --muted: #8892b0;
+    --danger: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 16px 12px;
+    text-align: center;
+    min-height: 100vh;
+  }
+  .logo { font-size: 2.2rem; font-weight: 700; letter-spacing: 0.08em; color: var(--accent); margin: 0 0 4px; cursor: pointer; }
+  .subtitle { font-size: 0.95rem; color: var(--muted); margin-bottom: 16px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 520px; margin: 0 auto 12px; flex-wrap: wrap; gap: 8px; }
+  .sound-btn, .char-btn { background: transparent; border: 1px solid #233554; color: var(--muted); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; }
+  .home-menu { max-width: 380px; margin: 32px auto; }
+  .home-menu button { display: block; width: 100%; margin: 10px 0; padding: 14px; font-size: 1.05rem; }
+  .howto { max-width: 480px; margin: 20px auto; text-align: left; background: var(--panel); padding: 16px; border-radius: 12px; border: 1px solid #233554; font-size: 0.9rem; line-height: 1.5; }
+  .howto h3 { color: var(--accent); margin-top: 0; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 440px; margin: 16px auto; }
+  .char-card { background: var(--panel); border: 2px solid #233554; border-radius: 12px; padding: 12px; cursor: pointer; }
+  .char-card.selected { border-color: var(--accent); }
+  .char-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .char-card svg { width: 56px; height: 56px; margin-bottom: 6px; }
+  .prompt { background: var(--panel); border: 2px solid #233554; border-radius: 14px; padding: 18px 16px; margin: 10px auto; max-width: 520px; font-size: 1.05rem; line-height: 1.45; box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
+  .challenge { border-color: #ffb86c; }
+  input, textarea { font-size: 1.05rem; padding: 14px 16px; width: 100%; max-width: 460px; background: #0a192f; color: var(--text); border: 1px solid #233554; border-radius: 10px; outline: none; font-family: inherit; }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  button { background: var(--accent); color: #0a192f; border: none; padding: 14px 32px; font-size: 1.05rem; font-weight: 600; border-radius: 10px; cursor: pointer; margin: 10px 4px; }
+  button:hover { opacity: 0.92; }
+  .depth-wrap { position: relative; height: 260px; background: linear-gradient(180deg, #0d2a4a 0%, #051525 70%, #020c18 100%); margin: 8px auto 14px; max-width: 520px; border: 2px solid #233554; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 30px rgba(0,0,0,0.35); }
+  .meters { position: absolute; left: 12px; top: 0; bottom: 0; width: 90px; font-size: 0.7rem; color: var(--muted); text-align: left; }
+  .meter { position: absolute; left: 0; white-space: nowrap; }
+  .sprite { position: absolute; width: 60px; height: 60px; left: 50%; margin-left: -30px; top: 16px; transition: top 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+  .sprite.sinking { animation: sinkPulse 0.9s ease-out; }
+  @keyframes sinkPulse {
+    0% { transform: translateY(0) rotate(0deg) scale(1); }
+    35% { transform: translateY(10px) rotate(-8deg) scale(0.94); }
+    65% { transform: translateY(22px) rotate(5deg) scale(1.06); }
+    100% { transform: translateY(0) rotate(0deg) scale(1); }
+  }
+  .timer { font-size: 2.4rem; font-weight: 700; color: #ffb86c; margin: 6px 0; letter-spacing: 0.04em; }
+  .timer.low { color: var(--danger); animation: flash 0.45s infinite; }
+  @keyframes flash { 50% { opacity: 0.35; } }
+  .result { background: var(--panel); padding: 18px; margin: 16px auto; max-width: 540px; border-radius: 12px; border: 1px solid #233554; text-align: left; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; font-size: 0.85rem; text-align: center; }
+  .stat { background: #0a192f; padding: 8px; border-radius: 8px; }
+  .history { margin-top: 14px; text-align: left; font-size: 0.8rem; color: var(--muted); }
+  .history h3 { color: var(--accent); margin-bottom: 4px; }
+  .history-item { margin: 2px 0; cursor: pointer; }
+  .history-item:hover { color: var(--accent); }
+  .feedback-box { margin-top: 20px; padding-top: 14px; border-top: 1px solid #233554; text-align: center; }
+  .answers { margin-top: 16px; }
+  .answer-prompt { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #233554; }
+  .answer-prompt strong { color: var(--accent); }
+  .tier { margin: 3px 0; font-size: 0.85rem; }
+  .tier span { color: #ffb86c; font-weight: 600; }
+  .tier a { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--muted); }
+  .tier a:hover { color: var(--accent); }
+  .pb { color: #ffb86c; font-weight: 700; }
+  #status { color: var(--muted); font-size: 0.8rem; margin-bottom: 6px; }
+  #feedback { min-height: 1.4em; margin-top: 6px; font-size: 0.95rem; }
+  @media (max-width: 480px) {
+    body { padding: 12px 8px; }
+    .logo { font-size: 1.9rem; }
+    .depth-wrap { height: 220px; }
+    .prompt { padding: 14px 12px; font-size: 1rem; }
+    .timer { font-size: 2.1rem; }
+    .char-grid { grid-template-columns: 1fr; }
+    .top-bar { justify-content: center; }
+    .result { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<div class="logo" onclick="showHome()">ROOTILLION</div>
+<div class="subtitle">Daily IT Dive</div>
+<div class="top-bar">
+  <div class="streak" id="streak">Streak: 0 days</div>
+  <div>
+    <button class="char-btn" onclick="showCharacterSelect()">Characters</button>
+    <button class="sound-btn" id="soundBtn" onclick="toggleSound()">Sound: On</button>
+  </div>
+</div>
+
+<div id="home" class="screen active">
+  <div class="home-menu">
+    <button onclick="startGame()">Play Today's Dive</button>
+    <button onclick="showPrevious()">Previous Results</button>
+    <button onclick="showStats()">Stats</button>
+    <button onclick="showHowTo()">How to Play</button>
+  </div>
+</div>
+
+<div id="howto" class="screen">
+  <div class="howto">
+    <h3>How to Play</h3>
+    <p>Each day you get 5 IT-themed prompts. Type rare answers to score points and dive deeper.</p>
+    <p><strong>Scoring:</strong> Rarer answers score higher (100 → 85 → 60 → 30 → 10).</p>
+    <p>You have 25 seconds per prompt. Close guesses get auto-corrected. After answering, click NEXT to continue.</p>
+    <p>One prompt each day is a <strong>Daily Challenge</strong> that gives bonus points.</p>
+    <p>Build a streak to unlock new characters. Share your score with the icon row.</p>
+    <p>Practice old days anytime — practice scores are not saved.</p>
+    <button onclick="showHome()">Back</button>
+  </div>
+</div>
+
+<div id="character-select" class="screen">
+  <h3>Select Character</h3>
+  <div class="char-grid" id="charGrid"></div>
+  <button onclick="showHome()">Back</button>
+</div>
+
+<div id="previous" class="screen">
+  <h3>Previous Results</h3>
+  <div id="previousList"></div>
+  <button onclick="showHome()">Back</button>
+</div>
+
+<div id="stats-screen" class="screen">
+  <h3>Stats</h3>
+  <div class="stats" id="statsContent"></div>
+  <button onclick="showHome()">Back</button>
+</div>
+
+<div id="game" class="screen">
+  <div id="status">Loading...</div>
+  <div class="depth-wrap">
+    <div class="meters">
+      <div class="meter" style="top: 10px;">0 m · Surface</div>
+      <div class="meter" style="top: 50px;">100 m · Shelf</div>
+      <div class="meter" style="top: 95px;">200 m · Twilight</div>
+      <div class="meter" style="top: 140px;">300 m · Abyss</div>
+      <div class="meter" style="top: 185px;">400 m+ · Trench</div>
+    </div>
+    <div class="sprite" id="sprite"></div>
+  </div>
+  <div id="prompt-area"></div>
+  <div class="timer" id="timer">25</div>
+  <input type="text" id="answer-input" placeholder="Type a rare answer">
+  <br><button id="diveBtn" onclick="submitAnswer()">DIVE</button>
+  <div id="feedback"></div>
+</div>
+
+<div id="results" class="result screen"></div>
+
+<script>
+const TIER_ICONS = {
+  100: "🖥️",
+  85:  "🔒",
+  60:  "💻",
+  30:  "📁",
+  10:  "👤"
+};
+
+const CHARACTERS = {
+  default: { name: "Diver", unlock: 0, svg: `<svg viewBox="0 0 56 56"><circle cx="28" cy="18" r="8" fill="#64ffda"/><rect x="22" y="26" width="12" height="16" rx="3" fill="#1a3a5c"/><rect x="18" y="30" width="6" height="4" fill="#64ffda"/><rect x="32" y="30" width="6" height="4" fill="#64ffda"/><circle cx="28" cy="44" r="4" fill="#8892b0"/></svg>` },
+  sub: { name: "Submarine", unlock: 3, svg: `<svg viewBox="0 0 56 56"><ellipse cx="28" cy="30" rx="16" ry="10" fill="#1a3a5c"/><rect x="12" y="26" width="32" height="8" rx="2" fill="#64ffda"/><circle cx="20" cy="22" r="4" fill="#e6f1ff"/><circle cx="36" cy="22" r="4" fill="#e6f1ff"/><rect x="26" y="14" width="4" height="8" fill="#ffb86c"/></svg>` },
+  probe: { name: "Probe", unlock: 7, svg: `<svg viewBox="0 0 56 56"><rect x="20" y="12" width="16" height="20" rx="2" fill="#64ffda"/><rect x="16" y="32" width="24" height="8" fill="#1a3a5c"/><circle cx="22" cy="36" r="3" fill="#ffb86c"/><circle cx="34" cy="36" r="3" fill="#ffb86c"/><rect x="26" y="8" width="4" height="6" fill="#e6f1ff"/></svg>` },
+  crawler: { name: "Crawler", unlock: 14, svg: `<svg viewBox="0 0 56 56"><rect x="18" y="16" width="20" height="14" rx="3" fill="#1a3a5c"/><circle cx="28" cy="22" r="5" fill="#64ffda"/><rect x="12" y="30" width="8" height="12" rx="2" fill="#8892b0"/><rect x="36" y="30" width="8" height="12" rx="2" fill="#8892b0"/><rect x="24" y="38" width="8" height="6" fill="#ffb86c"/></svg>` }
+};
+
+let selectedChar = localStorage.getItem("rootillion_char") || "default";
+
+const PROMPTS = [
+  { text: "Name a lesser-known Windows service or process most people never touch", tiers: { 100: ["lsass","csrss","smss","winlogon","services.exe","svchost","spoolsv","wuauserv","trustedinstaller","schedule"], 85: ["bits","wsearch","mpssvc","cryptsvc","eventlog","winmgmt","fontdrvhost","dwm","ctfmon","sihost"], 60: ["explorer","taskhostw","runtimebroker","SearchIndexer","WmiPrvSE","audiodg","conhost"], 30: ["chrome","firefox","msedge","spotify","discord","teams","outlook","excel"], 10: ["notepad","calc","mspaint","word","explorer.exe"] } },
+  { text: "Name an obscure or old networking protocol or port service", tiers: { 100: ["gopher","finger","whois","chargen","daytime","echo","discard","time","quote","bootp","tftp"], 85: ["nntp","irc","smtp","pop3","imap","snmp","ldap","kerberos","radius","tacacs"], 60: ["ftp","telnet","ssh","dns","dhcp","http","https","smb","rdp","ntp"], 30: ["tcp","udp","icmp","arp","ip"], 10: ["ping","tracert","ipconfig","nslookup"] } },
+  { text: "Name a PowerShell cmdlet most admins have never run", tiers: { 100: ["Get-WinEvent","Get-CimInstance","Invoke-Command","Get-ADUser","Set-ADUser","Get-ADComputer","Get-ADGroupMember","New-ADUser","Get-ADPrincipalGroupMembership"], 85: ["Test-NetConnection","Get-Process","Stop-Service","Get-Service","Restart-Service","Get-EventLog","Clear-EventLog","Get-HotFix"], 60: ["Get-Help","Get-Command","Get-ChildItem","Set-Location","Get-Content","Select-Object","Where-Object"], 30: ["dir","cd","ls","echo","clear","pwd","cat"], 10: ["help","exit","cls","type","man"] } },
+  { text: "Name an old or niche Linux command or utility", tiers: { 100: ["sed","awk","rsync","strace","lsof","tcpdump","iotop","iftop","ss","ip","nmap"], 85: ["top","htop","netstat","journalctl","systemctl","ufw","iptables","nft","fail2ban"], 60: ["grep","find","chmod","chown","ps","kill","tar","gzip","curl","wget"], 30: ["ls","cd","cat","cp","mv","rm","mkdir","nano","vim"], 10: ["ping","sudo","apt","yum","dnf"] } },
+  { text: "Name a Microsoft 365 or Entra ID feature most people never configure", tiers: { 100: ["Conditional Access","Privileged Identity Management","Access Reviews","Identity Governance","Entitlement Management","Lifecycle Workflows","Authentication Strengths"], 85: ["Intune","Autopilot","Endpoint Manager","Defender for Endpoint","Purview","Information Protection","Sensitivity Labels"], 60: ["SharePoint","Teams","OneDrive","Exchange Online","Azure AD Connect","Cloud Sync"], 30: ["Outlook","Excel","Word","PowerPoint","Teams","OneNote"], 10: ["password","login","email","account","mfa"] } },
+  { text: "Name a registry hive or key most admins avoid touching", tiers: { 100: ["HKLM\\SYSTEM\\CurrentControlSet","HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer","HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion","HKLM\\SYSTEM\\Select"], 85: ["HKLM\\SOFTWARE\\Policies","HKCU\\Software","HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion","HKU"], 60: ["HKLM","HKCU","HKCR","HKU","HKCC"], 30: ["regedit","registry","hkey","reg"], 10: ["windows","settings","control panel","system"] } },
+  { text: "Name an old or obscure authentication protocol or method", tiers: { 100: ["NTLM","Kerberos","SAML","OAuth","OpenID Connect","WS-Federation","RADIUS","TACACS","EAP"], 85: ["LDAP","CHAP","PAP","MSCHAPv2","certificate auth","smart card"], 60: ["basic auth","digest","NTLMv2","password hash"], 30: ["password","username","2fa","mfa","pin"], 10: ["login","sign in","credentials","account"] } },
+  { text: "Name a lesser-known Active Directory object or attribute", tiers: { 100: ["servicePrincipalName","userAccountControl","memberOf","proxyAddresses","pwdLastSet","lastLogonTimestamp","msDS-UserPasswordExpiryTimeComputed"], 85: ["sAMAccountName","userPrincipalName","distinguishedName","objectGUID","objectSid"], 60: ["cn","ou","dc","objectClass","member","description"], 30: ["user","group","computer","ou","contact"], 10: ["domain","ad","active directory","ldap"] } },
+  { text: "Name an obscure Windows event log source or ID range", tiers: { 100: ["Microsoft-Windows-Kernel-General","Microsoft-Windows-Security-Auditing","4624","4625","4688","7045","4698"], 85: ["Security","System","Application","Setup","ForwardedEvents"], 60: ["eventvwr","Get-WinEvent","wevtutil","Event Viewer","Get-EventLog"], 30: ["error","warning","info","critical","audit"], 10: ["log","event","viewer","eventlog"] } },
+  { text: "Name a niche network troubleshooting tool or command", tiers: { 100: ["Wireshark","tcpdump","nmap","iperf","netcat","mtr","pathping","tshark"], 85: ["tracert","nslookup","dig","ss","netstat","arp"], 60: ["ping","ipconfig","route","ifconfig","nmcli"], 30: ["hostname","network","adapter","ethernet"], 10: ["internet","wifi","ping","tracert"] } },
+  { text: "Name an old or specialized file system or disk tool", tiers: { 100: ["chkdsk","fsutil","diskpart","defrag","vssadmin","bcdedit","dism","sfc"], 85: ["format","mount","umount","df","du","lsblk","fdisk"], 60: ["explorer","This PC","Disk Management","Storage","optimize"], 30: ["C:","D:","drive","folder","volume"], 10: ["file","save","open","delete","copy"] } },
+  { text: "Name a lesser-known Group Policy setting or area", tiers: { 100: ["Software Restriction Policies","AppLocker","Windows Firewall with Advanced Security","User Rights Assignment","Security Options"], 85: ["Audit Policy","Administrative Templates","Group Policy Preferences","Windows Settings"], 60: ["Preferences","Computer Configuration","User Configuration"], 30: ["gpedit","gpupdate","rsop","gpo"], 10: ["policy","group policy","settings"] } },
+  { text: "Name an obscure scripting or automation tool", tiers: { 100: ["Ansible","Puppet","Chef","SaltStack","Terraform","PowerShell DSC","AWX"], 85: ["SCCM","Intune","PDQ Deploy","Chocolatey","winget"], 60: ["batch","cmd","bash","python","powershell","scheduled task"], 30: ["script","automation","task scheduler"], 10: ["code","program","run","batch"] } },
+  { text: "Name a specialized Microsoft security or compliance feature", tiers: { 100: ["Purview","Information Protection","DLP","Retention Labels","Sensitivity Labels","Insider Risk"], 85: ["Defender for Cloud","Sentinel","Azure AD Identity Protection","BitLocker","Credential Guard"], 60: ["MFA","Conditional Access","Windows Defender","AppLocker"], 30: ["antivirus","firewall","update","security"], 10: ["password","lock","protect","secure"] } },
+  { text: "Name an old terminal or remote access protocol", tiers: { 100: ["SSH","RDP","VNC","Telnet","X11","WinRM","PowerShell Remoting"], 85: ["Citrix","RemoteApp","RDP Gateway","HTML5"], 60: ["TeamViewer","AnyDesk","Chrome Remote Desktop","Splashtop"], 30: ["remote desktop","remote control","vnc"], 10: ["login","connect","access","rdp"] } },
+  { text: "Name a niche DNS record type or related tool", tiers: { 100: ["SRV","TXT","MX","CNAME","PTR","NS","SOA","CAA"], 85: ["A","AAAA","SPF","DKIM","DMARC"], 60: ["nslookup","dig","host","resolvectl","dnsmasq"], 30: ["dns","domain","ip address","nameserver"], 10: ["website","url","www","domain"] } },
+  { text: "Name an obscure Windows built-in utility or MMC snap-in", tiers: { 100: ["lusrmgr.msc","services.msc","eventvwr.msc","compmgmt.msc","devmgmt.msc","diskmgmt.msc"], 85: ["perfmon","resmon","msinfo32","dxdiag","systeminfo"], 60: ["taskmgr","msconfig","regedit","control","mmc"], 30: ["control panel","settings","explorer","this pc"], 10: ["computer","system","windows","tools"] } },
+  { text: "Name a lesser-known Linux networking or firewall tool", tiers: { 100: ["iptables","nftables","ufw","firewalld","tcpdump","ss","nft"], 85: ["netstat","ip","route","nmcli","iproute2"], 60: ["ifconfig","ping","traceroute","arp","iwconfig"], 30: ["sudo","apt","systemctl","network"], 10: ["wifi","internet","ethernet","network"] } },
+  { text: "Name an old or specialized backup or recovery tool", tiers: { 100: ["wbadmin","vssadmin","bcdedit","sfc","dism","rsync","clonezilla"], 85: ["tar","dd","veeam","acronis","windows backup"], 60: ["backup","restore","system restore","file history"], 30: ["copy","save","export","backup"], 10: ["file","folder","drive","recover"] } },
+  { text: "Name a niche identity or federation protocol", tiers: { 100: ["SAML","OAuth 2.0","OpenID Connect","WS-Federation","Kerberos","OIDC"], 85: ["NTLM","LDAP","RADIUS","TACACS"], 60: ["SSO","federation","claims","token"], 30: ["login","password","mfa","sso"], 10: ["account","user","sign in","auth"] } },
+  { text: "Name an obscure Windows performance or diagnostic tool", tiers: { 100: ["perfmon","resmon","procmon","procexp","xperf","wpr","wpt"], 85: ["taskmgr","resource monitor","event viewer","reliability monitor"], 60: ["msinfo32","dxdiag","systeminfo","perfmon"], 30: ["control panel","settings","task manager"], 10: ["slow","lag","cpu","memory","disk"] } },
+  { text: "Name a specialized cloud or hybrid identity feature", tiers: { 100: ["Azure AD Connect","Cloud Sync","Pass-through Authentication","Password Hash Sync","Managed Identities"], 85: ["Conditional Access","PIM","Access Reviews","Entra ID"], 60: ["Intune","Autopilot","Endpoint Manager","Azure AD"], 30: ["Office 365","Microsoft 365","Azure","cloud"], 10: ["online","account","login","hybrid"] } },
+  { text: "Name an old DOS or command-line relic still usable today", tiers: { 100: ["edit","debug","mem","chkdsk","format","xcopy","robocopy"], 85: ["attrib","cacls","sc","net","ping"], 60: ["dir","cd","copy","del","type"], 30: ["cmd","command prompt","dos","powershell"], 10: ["old","windows","computer","command"] } },
+  { text: "Name a lesser-known certificate or PKI related tool or concept", tiers: { 100: ["certutil","openssl","certmgr","pkiview","CRL","OCSP","AD CS"], 85: ["certificate template","autoenrollment","certlm","certreq"], 60: ["SSL","TLS","HTTPS","certificate","pfx"], 30: ["password","security","encrypt","cert"], 10: ["lock","secure","key","ssl"] } },
+  { text: "Name an obscure monitoring or logging agent or format", tiers: { 100: ["Sysmon","Winlogbeat","Filebeat","NXLog","Fluentd","Logstash"], 85: ["Event Viewer","Get-WinEvent","wevtutil","syslog"], 60: ["log","event","journalctl","logging"], 30: ["monitor","alert","dashboard","agent"], 10: ["error","warning","info","log"] } },
+  { text: "Name a niche virtualization or container related command or concept", tiers: { 100: ["docker","kubectl","hyper-v","vmware","podman","containerd"], 85: ["wsl","kubelet","kubeadm","virt-manager"], 60: ["vm","virtual machine","hypervisor","container"], 30: ["server","host","guest","docker"], 10: ["computer","machine","run","virtual"] } },
+  { text: "Name an old or specialized email or messaging protocol", tiers: { 100: ["IMAP","POP3","SMTP","MAPI","Exchange","EWS","ActiveSync"], 85: ["Graph API","IMAP4","POP","Exchange Online"], 60: ["Outlook","webmail","email","owa"], 30: ["send","receive","inbox","mail"], 10: ["message","letter","outlook","email"] } },
+  { text: "Name a lesser-known Windows update or servicing concept", tiers: { 100: ["WSUS","Windows Update for Business","Feature Update","Quality Update","CBS"], 85: ["wuauclt","UsoClient","DISM","Windows Update Medic"], 60: ["Windows Update","settings","check for updates","wuauserv"], 30: ["patch","hotfix","service pack","update"], 10: ["upgrade","install","windows update"] } },
+  { text: "Name a Cisco or enterprise networking command or concept", tiers: { 100: ["show ip route","show cdp neighbors","show running-config","show interfaces","show vlan"], 85: ["ping","traceroute","show ip interface brief","configure terminal"], 60: ["enable","router","switch","vlan"], 30: ["network","cisco","ios"], 10: ["router","switch","ping"] } },
+  { text: "Name a database administration command or tool", tiers: { 100: ["sqlcmd","bcp","DBCC","mysqldump","pg_dump","mongoexport"], 85: ["select","insert","update","delete","backup"], 60: ["database","table","query","sql"], 30: ["sql server","mysql","postgres"], 10: ["data","query","table"] } },
+  { text: "Name a storage or SAN related concept or protocol", tiers: { 100: ["iSCSI","Fibre Channel","NFS","SMB","LUN","SAN"], 85: ["NAS","RAID","Storage Spaces","ReFS"], 60: ["drive","volume","partition","disk"], 30: ["hard drive","ssd","storage"], 10: ["disk","drive","storage"] } },
+  { text: "Name a Windows security hardening feature", tiers: { 100: ["Credential Guard","Device Guard","Application Guard","HVCI"], 85: ["BitLocker","Windows Defender","AppLocker"], 60: ["firewall","antivirus","uac"], 30: ["security","password","lock"], 10: ["protect","secure","windows"] } },
+  { text: "Name a niche scripting language or automation framework", tiers: { 100: ["AutoIt","AutoHotkey","VBScript","PowerShell DSC"], 85: ["Python","Bash","Ansible","Terraform"], 60: ["batch","cmd","script"], 30: ["automation","code"], 10: ["program","run","script"] } },
+  { text: "Name a cloud networking or security service", tiers: { 100: ["AWS Security Groups","Azure NSG","GCP VPC","Cloudflare WAF"], 85: ["VPN","firewall","load balancer"], 60: ["cloud","network","vpc"], 30: ["aws","azure","internet"], 10: ["cloud","network","security"] } },
+  { text: "Name a Linux process or system concept", tiers: { 100: ["systemd","cgroups","namespaces","kernel"], 85: ["cron","init","daemon","process"], 60: ["linux","server","service"], 30: ["command","terminal"], 10: ["computer","linux","unix"] } },
+  { text: "Name a Microsoft Graph or API related concept", tiers: { 100: ["Microsoft Graph","Graph API","beta endpoints","OAuth token"], 85: ["REST","API","endpoint","bearer"], 60: ["azure","cloud","api"], 30: ["code","json"], 10: ["api","cloud","microsoft"] } },
+  { text: "Name a backup or disaster recovery concept", tiers: { 100: ["3-2-1 rule","air-gapped backup","immutable backup","snapshot"], 85: ["replication","differential","incremental"], 60: ["backup","restore","veeam"], 30: ["copy","save","recovery"], 10: ["file","backup","restore"] } },
+  { text: "Name a remote management or deployment tool", tiers: { 100: ["SCCM","Intune","PDQ Deploy","Ansible"], 85: ["TeamViewer","AnyDesk","RDP"], 60: ["remote","deploy","manage"], 30: ["software","install"], 10: ["remote","tool","admin"] } },
+  { text: "Name a Windows boot or recovery concept", tiers: { 100: ["BCD","WinRE","Safe Mode","startup repair"], 85: ["system restore","bcdedit","sfc"], 60: ["boot","restart","recovery"], 30: ["windows","computer"], 10: ["start","boot","fix"] } },
+  { text: "Name a network discovery or scanning tool", tiers: { 100: ["nmap","Advanced IP Scanner","Angry IP","masscan"], 85: ["ping","arp","netstat"], 60: ["scan","network","discover"], 30: ["find","ip","computer"], 10: ["network","scan","tool"] } },
+  { text: "Name an identity provider or SSO concept", tiers: { 100: ["Okta","Azure AD","SAML assertion","OIDC"], 85: ["SSO","OAuth","federation"], 60: ["login","account","identity"], 30: ["password","user"], 10: ["sign in","auth","sso"] } },
+  { text: "Name a file transfer protocol or tool", tiers: { 100: ["SFTP","SCP","rsync","WinSCP"], 85: ["FTP","SMB","copy"], 60: ["transfer","share","file"], 30: ["folder","drive"], 10: ["copy","send","file"] } },
+  { text: "Name a Windows performance counter or metric", tiers: { 100: ["% Processor Time","Disk Queue Length","Page Faults","Committed Bytes"], 85: ["CPU","Memory","Disk","Network"], 60: ["task manager","perfmon"], 30: ["slow","lag","usage"], 10: ["computer","performance"] } },
+  { text: "Name a container or orchestration concept", tiers: { 100: ["Kubernetes","pod","deployment","service"], 85: ["Docker","container","image"], 60: ["vm","cloud","orchestrate"], 30: ["server","run"], 10: ["container","docker","k8s"] } },
+  { text: "Name a certificate authority or PKI tool", tiers: { 100: ["Active Directory Certificate Services","Let's Encrypt","certutil"], 85: ["openssl","CRL","OCSP"], 60: ["SSL","certificate","https"], 30: ["secure","lock"], 10: ["cert","ssl","key"] } },
+  { text: "Name a database backup concept", tiers: { 100: ["transaction log backup","differential backup","full backup"], 85: ["snapshot","restore","backup"], 60: ["sql","database","veeam"], 30: ["save","copy"], 10: ["backup","data","sql"] } },
+  { text: "Name a Windows networking feature", tiers: { 100: ["DirectAccess","Always On VPN","SMB Direct","RDMA"], 85: ["VPN","firewall","adapter"], 60: ["network","internet","wifi"], 30: ["connect","ethernet"], 10: ["network","windows","vpn"] } },
+  { text: "Name a configuration management tool", tiers: { 100: ["Ansible","Puppet","Chef","Salt"], 85: ["PowerShell DSC","SCCM","Terraform"], 60: ["script","automation","config"], 30: ["manage","deploy"], 10: ["tool","automation"] } },
+  { text: "Name a cloud storage or object storage concept", tiers: { 100: ["S3","Azure Blob","GCS","bucket"], 85: ["container","storage account","object"], 60: ["cloud","storage","file"], 30: ["save","upload"], 10: ["cloud","storage","bucket"] } },
+  { text: "Name a terminal emulator or remote tool", tiers: { 100: ["PuTTY","SecureCRT","iTerm2","Windows Terminal"], 85: ["cmd","PowerShell","bash"], 60: ["terminal","console","ssh"], 30: ["command","black screen"], 10: ["terminal","putty","ssh"] } },
+  { text: "Name an Active Directory replication concept", tiers: { 100: ["SYSVOL","FRS","DFS-R","site link"], 85: ["replication","domain controller","FSMO"], 60: ["AD","active directory","sync"], 30: ["domain","controller"], 10: ["ad","replication","dc"] } },
+  { text: "Name a Windows driver or hardware concept", tiers: { 100: ["WDM","KMDF","UMDF","driver store"], 85: ["device manager","driver","inf"], 60: ["hardware","device","install"], 30: ["computer","pc","driver"], 10: ["device","hardware","driver"] } },
+  { text: "Name a monitoring or observability tool", tiers: { 100: ["Prometheus","Grafana","Datadog","Zabbix"], 85: ["Nagios","Event Viewer","Sysmon"], 60: ["monitor","alert","dashboard"], 30: ["log","status"], 10: ["monitor","alert","tool"] } },
+  { text: "Name an email security or filtering concept", tiers: { 100: ["SPF","DKIM","DMARC","Exchange Online Protection"], 85: ["spam filter","transport rule","quarantine"], 60: ["email","outlook","exchange"], 30: ["inbox","mail","filter"], 10: ["email","spam","security"] } },
+  { text: "Name a Linux package or system management command", tiers: { 100: ["apt","yum","dnf","pacman","systemctl"], 85: ["journalctl","snap","flatpak"], 60: ["install","update","linux"], 30: ["server","command"], 10: ["linux","apt","yum"] } },
+  { text: "Name a Group Policy preference or extension", tiers: { 100: ["Group Policy Preferences","Item-level targeting","GPO"], 85: ["gpupdate","rsop","Administrative Templates"], 60: ["policy","settings","group policy"], 30: ["admin","windows"], 10: ["gpo","policy","settings"] } },
+  { text: "Name a virtualization networking concept", tiers: { 100: ["vSwitch","SR-IOV","VXLAN","bridge"], 85: ["VLAN","virtual network","hyper-v"], 60: ["vm","network","virtual"], 30: ["server","switch"], 10: ["network","virtual","vlan"] } },
+  { text: "Name a recovery or forensic tool", tiers: { 100: ["FTK","Autopsy","Volatility","chkdsk"], 85: ["sfc","dism","system restore"], 60: ["recover","scan","fix"], 30: ["repair","tool"], 10: ["recover","forensic","tool"] } },
+  { text: "Name a cloud identity or access concept", tiers: { 100: ["IAM roles","managed identities","service principals","Conditional Access"], 85: ["MFA","Entra ID","Azure AD"], 60: ["login","account","cloud"], 30: ["user","access"], 10: ["identity","cloud","iam"] } },
+  { text: "Name a Windows service recovery or dependency concept", tiers: { 100: ["service dependencies","recovery options","sc.exe"], 85: ["services.msc","startup type","delayed start"], 60: ["service","start","windows"], 30: ["process","run"], 10: ["service","windows","start"] } },
+  { text: "Name a network segmentation or security concept", tiers: { 100: ["microsegmentation","zero trust","VLAN","ACL"], 85: ["firewall","NSG","security group"], 60: ["network","security","segment"], 30: ["protect","isolate"], 10: ["network","security","vlan"] } },
+  { text: "Name a scripting host or engine", tiers: { 100: ["cscript","wscript","PowerShell","bash"], 85: ["cmd","python","node"], 60: ["script","run","execute"], 30: ["code","program"], 10: ["script","powershell","cmd"] } },
+  { text: "Name a storage performance or tiering concept", tiers: { 100: ["Storage Spaces","tiered storage","ReFS","RAID"], 85: ["SSD","HDD","cache"], 60: ["disk","drive","storage"], 30: ["performance","speed"], 10: ["storage","disk","raid"] } },
+  { text: "Name an identity governance or compliance feature", tiers: { 100: ["Access Reviews","Entitlement Management","PIM","Purview"], 85: ["Conditional Access","MFA","compliance"], 60: ["audit","security","governance"], 30: ["policy","review"], 10: ["compliance","identity","access"] } },
+  { text: "Name a remote desktop or protocol feature", tiers: { 100: ["RDP Gateway","RemoteApp","Citrix","HTML5"], 85: ["RDP","VNC","SSH"], 60: ["remote desktop","connect"], 30: ["remote","access"], 10: ["rdp","remote","desktop"] } },
+  { text: "Name a command-line disk tool", tiers: { 100: ["diskpart","fsutil","chkdsk","defrag"], 85: ["format","diskmgmt","optimize"], 60: ["disk","drive","volume"], 30: ["C:","partition"], 10: ["disk","tool","command"] } },
+  { text: "Name a Linux security or hardening concept", tiers: { 100: ["SELinux","AppArmor","fail2ban","iptables"], 85: ["firewalld","ufw","sudo"], 60: ["security","linux","harden"], 30: ["server","protect"], 10: ["linux","security","firewall"] } },
+  { text: "Name a Windows update or patch management concept", tiers: { 100: ["WSUS","Windows Update for Business","Feature Updates","Quality Updates"], 85: ["patch Tuesday","DISM","wuauclt"], 60: ["update","install","windows"], 30: ["patch","hotfix"], 10: ["update","windows","patch"] } },
+  { text: "Name an API security or authentication concept", tiers: { 100: ["OAuth 2.0","JWT","API keys","bearer token"], 85: ["basic auth","certificate","token"], 60: ["API","endpoint","auth"], 30: ["login","key"], 10: ["api","security","token"] } },
+  { text: "Name a network discovery tool", tiers: { 100: ["nmap","Advanced IP Scanner","Angry IP","masscan"], 85: ["ping","arp","netstat"], 60: ["scan","network","discover"], 30: ["find","ip"], 10: ["network","scan","tool"] } }
+];
+
+const SITE_URL = "https://rootillion.biscnas.com";
+let soundEnabled = localStorage.getItem("rootillion_sound") !== "off";
+let waitingForNext = false;
+let isReplay = false;
+let challengeIndex = -1;
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function showHome() { showScreen("home"); updateStreakDisplay(); }
+function showHowTo() { showScreen("howto"); }
+function showCharacterSelect() {
+  const streak = loadStreak();
+  const grid = document.getElementById("charGrid");
+  grid.innerHTML = Object.entries(CHARACTERS).map(([key, c]) => {
+    const unlocked = streak >= c.unlock;
+    const selected = key === selectedChar;
+    return `<div class="char-card ${selected ? "selected" : ""} ${unlocked ? "" : "locked"}" onclick="${unlocked ? `selectChar('${key}')` : ""}">
+      ${c.svg}
+      <div>${c.name}</div>
+      <small>${unlocked ? (selected ? "Selected" : "Unlocked") : `Unlocks day ${c.unlock}`}</small>
+    </div>`;
+  }).join("");
+  showScreen("character-select");
+}
+function selectChar(key) {
+  selectedChar = key;
+  localStorage.setItem("rootillion_char", key);
+  showCharacterSelect();
+}
+function showPrevious() {
+  const hist = loadHistory();
+  document.getElementById("previousList").innerHTML = hist.length
+    ? hist.slice(0, 20).map(h => `<div class="history-item" onclick="replayDay('${h.date}')">#${h.day} · ${h.score}/500 · ${h.title}</div>`).join("")
+    : "<p>No previous results yet.</p>";
+  showScreen("previous");
+}
+function showStats() {
+  const s = getStats();
+  document.getElementById("statsContent").innerHTML = `
+    <div class="stat">Games<br><strong>${s.games}</strong></div>
+    <div class="stat">Avg Score<br><strong>${s.avg}</strong></div>
+    <div class="stat">Best Score<br><strong>${s.best}</strong></div>
+    <div class="stat">Best Streak<br><strong>${s.bestStreak}</strong></div>
+  `;
+  showScreen("stats-screen");
+}
+
+function getCharacterSvg() {
+  return CHARACTERS[selectedChar]?.svg || CHARACTERS.default.svg;
+}
+
+function playChime() {
+  if (!soundEnabled) return;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.frequency.value = 520;
+  gain.gain.setValueAtTime(0.08, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.3);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem("rootillion_sound", soundEnabled ? "on" : "off");
+  document.getElementById("soundBtn").textContent = `Sound: ${soundEnabled ? "On" : "Off"}`;
+}
+
+function getSeededIndex(dateStr, offset = 0) {
+  let seed = offset;
+  for (let i = 0; i < dateStr.length; i++) seed = (seed * 31 + dateStr.charCodeAt(i)) >>> 0;
+  return seed % PROMPTS.length;
+}
+
+function getDailyPrompts(dateStr) {
+  let seed = 0;
+  for (let i = 0; i < dateStr.length; i++) seed = (seed * 31 + dateStr.charCodeAt(i)) >>> 0;
+  const indices = [];
+  const used = new Set();
+  let attempt = 0;
+  while (indices.length < 5 && attempt < 200) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const idx = seed % PROMPTS.length;
+    if (!used.has(idx)) {
+      used.add(idx);
+      indices.push(idx);
+    }
+    attempt++;
+  }
+  return indices.map(i => PROMPTS[i]);
+}
+
+function getTodayKey() { return new Date().toISOString().slice(0,10); }
+function loadStreakData() { return JSON.parse(localStorage.getItem("rootillion_streak") || "{}"); }
+function loadStreak() {
+  const data = loadStreakData();
+  const today = getTodayKey();
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+  if (data.lastPlayed === today || data.lastPlayed === yesterday) return data.streak || 0;
+  return 0;
+}
+function saveStreak(score) {
+  const today = getTodayKey();
+  let data = loadStreakData();
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+  let streak = 1;
+  if (data.lastPlayed === yesterday) streak = (data.streak || 0) + 1;
+  else if (data.lastPlayed === today) streak = data.streak || 1;
+  const bestScore = Math.max(data.bestScore || 0, score);
+  data = { streak, lastPlayed: today, lastScore: score, lastTitle: data.lastTitle, bestStreak: Math.max(data.bestStreak || 0, streak), bestScore };
+  localStorage.setItem("rootillion_streak", JSON.stringify(data));
+  return streak;
+}
+function loadHistory() { return JSON.parse(localStorage.getItem("rootillion_history") || "[]"); }
+function saveHistory(day, score, title, date) {
+  let hist = loadHistory();
+  hist = hist.filter(h => h.date !== date);
+  hist.unshift({ day, score, title, date });
+  if (hist.length > 30) hist = hist.slice(0, 30);
+  localStorage.setItem("rootillion_history", JSON.stringify(hist));
+}
+function hasPlayedToday() { return loadStreakData().lastPlayed === getTodayKey(); }
+function getStats() {
+  const hist = loadHistory();
+  const data = loadStreakData();
+  const games = hist.length;
+  const avg = games ? Math.round(hist.reduce((s, h) => s + h.score, 0) / games) : 0;
+  const best = data.bestScore || (games ? Math.max(...hist.map(h => h.score)) : 0);
+  const bestStreak = data.bestStreak || 0;
+  return { games, avg, best, bestStreak };
+}
+function sendSuggestion() {
+  const text = document.getElementById("suggestion").value.trim();
+  if (!text) return;
+  const subject = encodeURIComponent("Rootillion Suggestion");
+  const body = encodeURIComponent(text);
+  window.location.href = `mailto:v3rti6o@proton.me?subject=${subject}&body=${body}`;
+}
+function linkTerm(term) {
+  const q = encodeURIComponent(term);
+  return `<a href="https://en.wikipedia.org/wiki/Special:Search?search=${q}" target="_blank" rel="noopener">${term}</a>`;
+}
+function buildAnswersHtml(prompts) {
+  return prompts.map((p, i) => {
+    const tiers = [100, 85, 60, 30, 10].map(pts => {
+      const list = p.tiers[pts] || [];
+      if (!list.length) return "";
+      const linked = list.map(t => linkTerm(t)).join(", ");
+      return `<div class="tier"><span>${TIER_ICONS[pts]} ${pts}</span> · ${linked}</div>`;
+    }).join("");
+    const label = (i === challengeIndex) ? "Daily Challenge" : `Prompt ${i+1}`;
+    return `<div class="answer-prompt"><strong>${label}</strong><br>${p.text}<div style="margin-top:6px">${tiers}</div></div>`;
+  }).join("");
+}
+
+let prompts = [];
+let current = 0;
+let totalScore = 0;
+let timer = 25;
+let interval;
+let answered = false;
+let currentStreak = loadStreak();
+let playDate = getTodayKey();
+
+function updateStreakDisplay() {
+  document.getElementById("streak").textContent = `Streak: ${currentStreak} day${currentStreak === 1 ? "" : "s"}`;
+  document.getElementById("soundBtn").textContent = `Sound: ${soundEnabled ? "On" : "Off"}`;
+  const sprite = document.getElementById("sprite");
+  if (sprite) sprite.innerHTML = getCharacterSvg();
+}
+
+function levenshtein(a, b) {
+  const matrix = Array(b.length + 1).fill(null).map(() => Array(a.length + 1).fill(null));
+  for (let i = 0; i <= a.length; i++) matrix[0][i] = i;
+  for (let j = 0; j <= b.length; j++) matrix[j][0] = j;
+  for (let j = 1; j <= b.length; j++) {
+    for (let i = 1; i <= a.length; i++) {
+      const indicator = a[i - 1] === b[j - 1] ? 0 : 1;
+      matrix[j][i] = Math.min(matrix[j][i - 1] + 1, matrix[j - 1][i] + 1, matrix[j - 1][i - 1] + indicator);
+    }
+  }
+  return matrix[b.length][a.length];
+}
+function findClosest(answer, tiers) {
+  const a = answer.toLowerCase().trim();
+  if (a.length < 3) return null;
+  const all = [];
+  for (const list of Object.values(tiers)) all.push(...list);
+  let best = null, bestDist = 99;
+  for (const item of all) {
+    const low = item.toLowerCase();
+    if (low === a) return item;
+    const dist = levenshtein(a, low);
+    const maxLen = Math.max(a.length, low.length);
+    if (dist < bestDist && dist <= 2 && dist / maxLen < 0.4) {
+      bestDist = dist;
+      best = item;
+    }
+  }
+  return best;
+}
+function getScore(answer, tiers) {
+  const a = answer.toLowerCase().trim();
+  if (!a) return 0;
+  const sorted = Object.entries(tiers).sort((x, y) => y[0] - x[0]);
+  for (const [pts, list] of sorted) {
+    if (list.some(item => {
+      const low = item.toLowerCase();
+      return a === low || a.includes(low) || low.includes(a);
+    })) return parseInt(pts);
+  }
+  return 0;
+}
+function updateSprite(animate = false) {
+  const sprite = document.getElementById('sprite');
+  const percent = Math.min(100, totalScore / 5);
+  const top = 16 + (percent * 1.8);
+  sprite.style.top = top + 'px';
+  if (animate) {
+    sprite.classList.remove('sinking');
+    void sprite.offsetWidth;
+    sprite.classList.add('sinking');
+  }
+}
+function setDiveButton(nextMode) {
+  const btn = document.getElementById("diveBtn");
+  if (nextMode) {
+    btn.textContent = "NEXT";
+    waitingForNext = true;
+  } else {
+    btn.textContent = "DIVE";
+    waitingForNext = false;
+  }
+}
+function startPrompt() {
+  if (current >= prompts.length) { showResults(); return; }
+  const p = prompts[current];
+  answered = false;
+  waitingForNext = false;
+  setDiveButton(false);
+  const isChallenge = current === challengeIndex;
+  document.getElementById('prompt-area').innerHTML = `<div class="prompt ${isChallenge ? 'challenge' : ''}"><strong>${isChallenge ? 'Daily Challenge' : `Prompt ${current+1}/5`}</strong><br>${p.text}${isChallenge ? '<br><small style="color:#ffb86c">Bonus points available</small>' : ''}</div>`;
+  document.getElementById('answer-input').value = '';
+  document.getElementById('answer-input').disabled = false;
+  document.getElementById('answer-input').focus();
+  document.getElementById('feedback').innerHTML = '';
+  timer = 25;
+  const timerEl = document.getElementById('timer');
+  timerEl.textContent = timer;
+  timerEl.classList.remove('low');
+  clearInterval(interval);
+  interval = setInterval(() => {
+    timer--;
+    timerEl.textContent = timer;
+    if (timer <= 10) timerEl.classList.add('low');
+    else timerEl.classList.remove('low');
+    if (timer <= 0) {
+      clearInterval(interval);
+      if (!answered) {
+        document.getElementById('feedback').innerHTML = `Time's up — no recognized answer.`;
+        document.getElementById('answer-input').disabled = true;
+        setDiveButton(true);
+      }
+    }
+  }, 1000);
+  document.getElementById('status').textContent = `Daily IT Dive · Depth: ${totalScore} m · Prompt ${current+1}/5`;
+  updateSprite(false);
+}
+function submitAnswer() {
+  if (waitingForNext) {
+    current++;
+    startPrompt();
+    return;
+  }
+  if (answered || timer <= 0) return;
+  const input = document.getElementById('answer-input');
+  let answer = input.value.trim();
+  if (!answer) return;
+  const p = prompts[current];
+  let pts = getScore(answer, p.tiers);
+  const closest = findClosest(answer, p.tiers);
+  if (pts > 0) {
+    answered = true;
+    clearInterval(interval);
+    playChime();
+    if (current === challengeIndex) pts = Math.min(100, pts + 15);
+    const tier = pts >= 100 ? "Trench (100)" : pts >= 85 ? "Abyss (85)" : pts >= 60 ? "Twilight (60)" : pts >= 30 ? "Shelf (30)" : "Surface (10)";
+    document.getElementById('feedback').innerHTML = `"${answer}" → ${tier} · +${pts}${current === challengeIndex ? ' (Challenge Bonus)' : ''}`;
+    totalScore += pts;
+    updateSprite(true);
+    input.disabled = true;
+    setDiveButton(true);
+  } else if (closest && closest.toLowerCase() !== answer.toLowerCase()) {
+    input.value = closest;
+    document.getElementById('feedback').innerHTML = `Corrected to <strong>${closest}</strong> — press DIVE to confirm.`;
+    input.focus();
+  } else {
+    document.getElementById('feedback').innerHTML = `Not recognized.`;
+    input.value = '';
+    input.focus();
+  }
+}
+function showResults(alreadyPlayed = false) {
+  let title = "Surface";
+  if (totalScore >= 450) title = "Trench Master";
+  else if (totalScore >= 350) title = "Abyss Diver";
+  else if (totalScore >= 200) title = "Twilight Explorer";
+  else if (totalScore >= 100) title = "Shelf Swimmer";
+  const dayNum = Math.floor((new Date(playDate) - new Date('2026-01-01')) / 86400000);
+  let streak = currentStreak;
+  const data = loadStreakData();
+  const isPB = !alreadyPlayed && !isReplay && totalScore > (data.bestScore || 0);
+  if (!alreadyPlayed && !isReplay) {
+    streak = saveStreak(totalScore);
+    currentStreak = streak;
+    saveHistory(dayNum, totalScore, title, playDate);
+  } else if (alreadyPlayed) {
+    totalScore = data.lastScore || 0;
+    title = data.lastTitle || title;
+  }
+  updateStreakDisplay();
+  const tierIcons = [100, 85, 60, 30, 10].map(t => TIER_ICONS[t]).join("");
+  let shareHtml = "";
+  if (!isReplay) {
+    const share = `Rootillion #${dayNum} ${tierIcons}\n${totalScore}/500 — ${title}${isPB ? " · New PB!" : ""}\nStreak: ${streak} day${streak === 1 ? "" : "s"}\n${SITE_URL}`;
+    shareHtml = `
+      <div style="text-align:center">
+        <button onclick="navigator.clipboard.writeText(\`${share}\`)">Copy Share Text</button>
+        <p><small>${share.replace(/\n/g, "<br>")}</small></p>
+      </div>`;
+  }
+  const stats = getStats();
+  const answersHtml = buildAnswersHtml(prompts);
+  let historyHtml = "";
+  const hist = loadHistory();
+  if (hist.length) {
+    historyHtml = `<div class="history"><h3>Recent Days</h3>` +
+      hist.slice(0, 8).map(h => `<div class="history-item" onclick="replayDay('${h.date}')">#${h.day} · ${h.score}/500 · ${h.title}</div>`).join("") +
+      `</div>`;
+  }
+  const alreadyMsg = alreadyPlayed ? `<p style="text-align:center"><strong>You already played today.</strong></p>` : "";
+  const replayMsg = isReplay ? `<p style="text-align:center;color:var(--muted)"><strong>Practice replay — score not saved</strong></p>` : "";
+  const pbMsg = isPB ? `<p class="pb" style="text-align:center">New Personal Best!</p>` : "";
+  document.getElementById('results').innerHTML = `
+    <h2 style="text-align:center">${title}</h2>
+    ${alreadyMsg}
+    ${replayMsg}
+    ${pbMsg}
+    <p style="text-align:center">Final depth: <strong>${totalScore}/500</strong></p>
+    <p style="text-align:center">Streak: <strong>${streak}</strong> day${streak === 1 ? "" : "s"}</p>
+    ${shareHtml}
+    <div class="stats">
+      <div class="stat">Games<br><strong>${stats.games}</strong></div>
+      <div class="stat">Avg Score<br><strong>${stats.avg}</strong></div>
+      <div class="stat">Best Score<br><strong>${stats.best}</strong></div>
+      <div class="stat">Best Streak<br><strong>${stats.bestStreak}</strong></div>
+    </div>
+    <div class="answers">
+      <h3 style="color:var(--accent)">Answers by Points</h3>
+      ${answersHtml}
+    </div>
+    ${historyHtml}
+    <div class="feedback-box">
+      <h3>Suggestions / Comments</h3>
+      <textarea id="suggestion" rows="3" placeholder="Ideas, bugs, new prompts..."></textarea><br>
+      <button onclick="sendSuggestion()">Send Suggestion</button>
+    </div>
+    <div style="text-align:center; margin-top:16px;"><button onclick="showHome()">Home</button></div>
+  `;
+  showScreen("results");
+}
+
+function startGame(date = null) {
+  isReplay = !!date;
+  playDate = date || getTodayKey();
+  if (!isReplay && hasPlayedToday()) {
+    showResults(true);
+    return;
+  }
+  prompts = getDailyPrompts(playDate);
+  challengeIndex = getSeededIndex(playDate, 7) % 5;
+  current = 0;
+  totalScore = 0;
+  answered = false;
+  showScreen("game");
+  updateStreakDisplay();
+  startPrompt();
+}
+
+function replayDay(date) {
+  startGame(date);
+}
+
+document.getElementById('answer-input').addEventListener('keypress', e => { if (e.key === 'Enter') submitAnswer(); });
+updateStreakDisplay();
+showHome();
+</script>
+</body>
+</html>
