@@ -169,6 +169,15 @@ const TIER_ICONS = {
   10:  "👤"
 };
 
+function scoreToIcon(pts) {
+  if (pts >= 100) return "🖥️";
+  if (pts >= 85)  return "🔒";
+  if (pts >= 60)  return "💻";
+  if (pts >= 30)  return "📁";
+  if (pts > 0)    return "👤";
+  return "⬜";
+}
+
 const CHARACTERS = {
   default: { name: "Diver", unlock: 0, svg: `<svg viewBox="0 0 56 56"><circle cx="28" cy="18" r="8" fill="#64ffda"/><rect x="22" y="26" width="12" height="16" rx="3" fill="#1a3a5c"/><rect x="18" y="30" width="6" height="4" fill="#64ffda"/><rect x="32" y="30" width="6" height="4" fill="#64ffda"/><circle cx="28" cy="44" r="4" fill="#8892b0"/></svg>` },
   sub: { name: "Submarine", unlock: 3, svg: `<svg viewBox="0 0 56 56"><ellipse cx="28" cy="30" rx="16" ry="10" fill="#1a3a5c"/><rect x="12" y="26" width="32" height="8" rx="2" fill="#64ffda"/><circle cx="20" cy="22" r="4" fill="#e6f1ff"/><circle cx="36" cy="22" r="4" fill="#e6f1ff"/><rect x="26" y="14" width="4" height="8" fill="#ffb86c"/></svg>` },
@@ -256,6 +265,7 @@ let soundEnabled = localStorage.getItem("rootillion_sound") !== "off";
 let waitingForNext = false;
 let isReplay = false;
 let challengeIndex = -1;
+let promptScores = [0, 0, 0, 0, 0];
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -546,6 +556,7 @@ function submitAnswer() {
     const tier = pts >= 100 ? "Trench (100)" : pts >= 85 ? "Abyss (85)" : pts >= 60 ? "Twilight (60)" : pts >= 30 ? "Shelf (30)" : "Surface (10)";
     document.getElementById('feedback').innerHTML = `"${answer}" → ${tier} · +${pts}${current === challengeIndex ? ' (Challenge Bonus)' : ''}`;
     totalScore += pts;
+    promptScores[current] = pts;
     updateSprite(true);
     input.disabled = true;
     setDiveButton(true);
@@ -578,10 +589,10 @@ function showResults(alreadyPlayed = false) {
     title = data.lastTitle || title;
   }
   updateStreakDisplay();
-  const tierIcons = [100, 85, 60, 30, 10].map(t => TIER_ICONS[t]).join("");
   let shareHtml = "";
   if (!isReplay) {
-    const share = `Rootillion #${dayNum} ${tierIcons}\n${totalScore}/500 — ${title}${isPB ? " · New PB!" : ""}\nStreak: ${streak} day${streak === 1 ? "" : "s"}\n${SITE_URL}`;
+    const resultIcons = promptScores.map(scoreToIcon).join("");
+    const share = `Rootillion #${dayNum} ${resultIcons}\n${totalScore}/500 — ${title}${isPB ? " · New PB!" : ""}\nStreak: ${streak} day${streak === 1 ? "" : "s"}\n${SITE_URL}`;
     shareHtml = `
       <div style="text-align:center">
         <button onclick="navigator.clipboard.writeText(\`${share}\`)">Copy Share Text</button>
@@ -640,6 +651,7 @@ function startGame(date = null) {
   challengeIndex = getSeededIndex(playDate, 7) % 5;
   current = 0;
   totalScore = 0;
+  promptScores = [0, 0, 0, 0, 0];
   answered = false;
   showScreen("game");
   updateStreakDisplay();
@@ -653,8 +665,6 @@ function replayDay(date) {
 document.getElementById('answer-input').addEventListener('keypress', e => { if (e.key === 'Enter') submitAnswer(); });
 updateStreakDisplay();
 showHome();
-data-goatcounter="https://rootillion.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"
 </script>
 </body>
 </html>
