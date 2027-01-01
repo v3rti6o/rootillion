@@ -161,21 +161,13 @@
 <div id="results" class="result screen"></div>
 
 <script>
-const TIER_ICONS = {
-  100: "🖥️",
-  85:  "🔒",
-  60:  "💻",
-  30:  "📁",
-  10:  "👤"
-};
-
 function scoreToIcon(pts) {
-  if (pts >= 100) return "🖥️";
-  if (pts >= 85)  return "🔒";
-  if (pts >= 60)  return "💻";
-  if (pts >= 30)  return "📁";
-  if (pts > 0)    return "👤";
-  return "⬜";
+  if (pts >= 100) return "🔥";
+  if (pts >= 85)  return "⭐";
+  if (pts >= 60)  return "💎";
+  if (pts >= 30)  return "🔹";
+  if (pts > 0)    return "⚪";
+  return "❌";
 }
 
 const CHARACTERS = {
@@ -415,7 +407,7 @@ function buildAnswersHtml(prompts) {
       const list = p.tiers[pts] || [];
       if (!list.length) return "";
       const linked = list.map(t => linkTerm(t)).join(", ");
-      return `<div class="tier"><span>${TIER_ICONS[pts]} ${pts}</span> · ${linked}</div>`;
+      return `<div class="tier"><span>${scoreToIcon(pts)} ${pts}</span> · ${linked}</div>`;
     }).join("");
     const label = (i === challengeIndex) ? "Daily Challenge" : `Prompt ${i+1}`;
     return `<div class="answer-prompt"><strong>${label}</strong><br>${p.text}<div style="margin-top:6px">${tiers}</div></div>`;
