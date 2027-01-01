@@ -6,16 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root {
-    --bg: #07101f;
-    --panel: #0f1d36;
+    --bg: #050c18;
+    --panel: #0c1a32;
     --accent: #64ffda;
     --text: #e6f1ff;
-    --muted: #8892b0;
+    --muted: #7a8aaa;
     --danger: #ff6b6b;
   }
   * { box-sizing: border-box; }
   body {
-    background: radial-gradient(ellipse at top, #0e2344 0%, #07101f 55%, #040812 100%);
+    background: #050c18;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     margin: 0;
@@ -25,23 +25,22 @@
     position: relative;
     overflow-x: hidden;
   }
-  /* Subtle ambient bubbles */
+  /* Very subtle ambient particles — almost invisible */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     pointer-events: none;
     background-image:
-      radial-gradient(circle at 15% 30%, rgba(100,255,218,0.06) 0 2px, transparent 3px),
-      radial-gradient(circle at 80% 70%, rgba(100,255,218,0.05) 0 1.5px, transparent 2.5px),
-      radial-gradient(circle at 40% 85%, rgba(100,255,218,0.04) 0 1px, transparent 2px);
+      radial-gradient(circle at 20% 40%, rgba(100,255,218,0.03) 0 1px, transparent 2px),
+      radial-gradient(circle at 75% 65%, rgba(100,255,218,0.025) 0 1px, transparent 2px);
     background-size: 100% 100%;
-    animation: drift 28s linear infinite;
+    animation: drift 40s linear infinite;
     z-index: -1;
   }
   @keyframes drift {
     from { transform: translateY(0); }
-    to   { transform: translateY(-40px); }
+    to   { transform: translateY(-30px); }
   }
   .logo {
     font-size: 2.4rem;
@@ -50,7 +49,7 @@
     color: var(--accent);
     margin: 4px 0 2px;
     cursor: pointer;
-    text-shadow: 0 0 20px rgba(100,255,218,0.25);
+    text-shadow: 0 0 12px rgba(100,255,218,0.35);
   }
   .subtitle {
     font-size: 0.95rem;
@@ -68,8 +67,8 @@
     gap: 8px;
   }
   .sound-btn, .char-btn {
-    background: transparent;
-    border: 1px solid #233554;
+    background: #0a1528;
+    border: 1px solid #1e3a5f;
     color: var(--muted);
     padding: 7px 12px;
     border-radius: 8px;
@@ -86,12 +85,12 @@
     padding: 16px;
     font-size: 1.08rem;
     border-radius: 12px;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
   .home-menu button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(100,255,218,0.15);
+    box-shadow: 0 8px 20px rgba(100,255,218,0.2);
   }
   .howto {
     max-width: 480px;
@@ -100,7 +99,7 @@
     background: var(--panel);
     padding: 18px;
     border-radius: 14px;
-    border: 1px solid #233554;
+    border: 1px solid #1e3a5f;
     font-size: 0.9rem;
     line-height: 1.55;
   }
@@ -110,7 +109,7 @@
   .char-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 440px; margin: 18px auto; }
   .char-card {
     background: var(--panel);
-    border: 2px solid #233554;
+    border: 2px solid #1e3a5f;
     border-radius: 14px;
     padding: 14px;
     cursor: pointer;
@@ -122,14 +121,14 @@
   .char-card svg { width: 56px; height: 56px; margin-bottom: 6px; }
   .prompt {
     background: var(--panel);
-    border: 2px solid #233554;
+    border: 2px solid #1e3a5f;
     border-radius: 16px;
     padding: 20px 18px;
     margin: 12px auto;
     max-width: 520px;
     font-size: 1.05rem;
     line-height: 1.5;
-    box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+    box-shadow: 0 6px 24px rgba(0,0,0,0.45);
   }
   .challenge { border-color: #ffb86c; }
   input, textarea {
@@ -137,9 +136,9 @@
     padding: 14px 16px;
     width: 100%;
     max-width: 460px;
-    background: #0a192f;
+    background: #081220;
     color: var(--text);
-    border: 1px solid #233554;
+    border: 1px solid #1e3a5f;
     border-radius: 10px;
     outline: none;
     font-family: inherit;
@@ -147,7 +146,7 @@
   input:focus, textarea:focus { border-color: var(--accent); }
   button {
     background: var(--accent);
-    color: #0a192f;
+    color: #050c18;
     border: none;
     padding: 14px 32px;
     font-size: 1.05rem;
@@ -161,13 +160,13 @@
   .depth-wrap {
     position: relative;
     height: 270px;
-    background: linear-gradient(180deg, #0d2a4a 0%, #051525 70%, #020c18 100%);
+    background: linear-gradient(180deg, #0a1f3d 0%, #04101f 70%, #020812 100%);
     margin: 10px auto 16px;
     max-width: 520px;
-    border: 2px solid #233554;
+    border: 2px solid #1e3a5f;
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
   }
   .meters { position: absolute; left: 12px; top: 0; bottom: 0; width: 90px; font-size: 0.7rem; color: var(--muted); text-align: left; }
   .meter { position: absolute; left: 0; white-space: nowrap; }
@@ -182,16 +181,16 @@
   .timer { font-size: 2.5rem; font-weight: 700; color: #ffb86c; margin: 8px 0; letter-spacing: 0.05em; }
   .timer.low { color: var(--danger); animation: flash 0.45s infinite; }
   @keyframes flash { 50% { opacity: 0.35; } }
-  .result { background: var(--panel); padding: 20px; margin: 18px auto; max-width: 540px; border-radius: 14px; border: 1px solid #233554; text-align: left; }
+  .result { background: var(--panel); padding: 20px; margin: 18px auto; max-width: 540px; border-radius: 14px; border: 1px solid #1e3a5f; text-align: left; }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; font-size: 0.85rem; text-align: center; }
-  .stat { background: #0a192f; padding: 10px; border-radius: 10px; }
+  .stat { background: #081220; padding: 10px; border-radius: 10px; }
   .history { margin-top: 16px; text-align: left; font-size: 0.8rem; color: var(--muted); }
   .history h3 { color: var(--accent); margin-bottom: 4px; }
   .history-item { margin: 3px 0; cursor: pointer; }
   .history-item:hover { color: var(--accent); }
-  .feedback-box { margin-top: 22px; padding-top: 16px; border-top: 1px solid #233554; text-align: center; }
+  .feedback-box { margin-top: 22px; padding-top: 16px; border-top: 1px solid #1e3a5f; text-align: center; }
   .answers { margin-top: 18px; }
-  .answer-prompt { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #233554; }
+  .answer-prompt { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #1e3a5f; }
   .answer-prompt strong { color: var(--accent); }
   .your-answer { color: #ffb86c; font-size: 0.9rem; margin: 4px 0 8px; }
   .tier { margin: 3px 0; font-size: 0.85rem; }
