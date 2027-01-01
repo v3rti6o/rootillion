@@ -69,6 +69,7 @@
   .answers { margin-top: 16px; }
   .answer-prompt { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #233554; }
   .answer-prompt strong { color: var(--accent); }
+  .your-answer { color: #ffb86c; font-size: 0.9rem; margin: 4px 0 8px; }
   .tier { margin: 3px 0; font-size: 0.85rem; }
   .tier span { color: #ffb86c; font-weight: 600; }
   .tier a { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--muted); }
@@ -258,6 +259,7 @@ let waitingForNext = false;
 let isReplay = false;
 let challengeIndex = -1;
 let promptScores = [0, 0, 0, 0, 0];
+let playerAnswers = ["", "", "", "", ""];
 
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
@@ -403,6 +405,7 @@ function linkTerm(term) {
 }
 function buildAnswersHtml(prompts) {
   return prompts.map((p, i) => {
+    const yourAnswer = playerAnswers[i] || "—";
     const tiers = [100, 85, 60, 30, 10].map(pts => {
       const list = p.tiers[pts] || [];
       if (!list.length) return "";
@@ -410,7 +413,11 @@ function buildAnswersHtml(prompts) {
       return `<div class="tier"><span>${scoreToIcon(pts)} ${pts}</span> · ${linked}</div>`;
     }).join("");
     const label = (i === challengeIndex) ? "Daily Challenge" : `Prompt ${i+1}`;
-    return `<div class="answer-prompt"><strong>${label}</strong><br>${p.text}<div style="margin-top:6px">${tiers}</div></div>`;
+    return `<div class="answer-prompt">
+      <strong>${label}</strong><br>${p.text}
+      <div class="your-answer">Your answer: <strong>${yourAnswer}</strong> ${scoreToIcon(promptScores[i])}</div>
+      <div style="margin-top:6px">${tiers}</div>
+    </div>`;
   }).join("");
 }
 
@@ -520,6 +527,7 @@ function startPrompt() {
       if (!answered) {
         document.getElementById('feedback').innerHTML = `Time's up — no recognized answer.`;
         document.getElementById('answer-input').disabled = true;
+        playerAnswers[current] = "(timeout)";
         setDiveButton(true);
       }
     }
@@ -549,6 +557,7 @@ function submitAnswer() {
     document.getElementById('feedback').innerHTML = `"${answer}" → ${tier} · +${pts}${current === challengeIndex ? ' (Challenge Bonus)' : ''}`;
     totalScore += pts;
     promptScores[current] = pts;
+    playerAnswers[current] = answer;
     updateSprite(true);
     input.disabled = true;
     setDiveButton(true);
@@ -618,7 +627,7 @@ function showResults(alreadyPlayed = false) {
       <div class="stat">Best Streak<br><strong>${stats.bestStreak}</strong></div>
     </div>
     <div class="answers">
-      <h3 style="color:var(--accent)">Answers by Points</h3>
+      <h3 style="color:var(--accent)">Your Answers</h3>
       ${answersHtml}
     </div>
     ${historyHtml}
@@ -644,6 +653,7 @@ function startGame(date = null) {
   current = 0;
   totalScore = 0;
   promptScores = [0, 0, 0, 0, 0];
+  playerAnswers = ["", "", "", "", ""];
   answered = false;
   showScreen("game");
   updateStreakDisplay();
