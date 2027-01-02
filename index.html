@@ -386,6 +386,18 @@ const PROMPTS = [
   { text: "Name a way to exit the vim editor", tiers: { 100: ["zz","zq",":x"], 85: [":wq!",":q!"], 60: [":wq",":q"], 30: [":exit"], 10: ["quit"] } },
   { text: "Name a cloud computing service model", tiers: { 100: ["faas","baas","caas","mbaas"], 85: ["serverless","function as a service"], 60: ["iaas","paas","saas"], 30: ["infrastructure as a service"], 10: ["saas","cloud"] } },
   { text: "Name a tool commonly used for penetration testing or security scanning", tiers: { 100: ["sqlmap","aircrack-ng","openvas","nikto"], 85: ["burp suite","nessus","metasploit","wireshark"], 60: ["nmap","john the ripper","hydra"], 30: ["nmap","wireshark"], 10: ["antivirus"] } }
+    // ===== NEW PROMPTS (append only) =====
+  { text: "Name a Linux command used to change file permissions or ownership", tiers: { 100: ["setfacl","chattr","lsattr"], 85: ["getfacl","chmod +x","chown -R"], 60: ["umask","chmod 755","chgrp"], 30: ["chmod","chown"], 10: ["sudo chmod"] } },
+  { text: "Name a cloud object storage service", tiers: { 100: ["wasabi","backblaze b2","cloudflare r2"], 85: ["minio","digitalocean spaces","ibm cloud object storage"], 60: ["google cloud storage","azure blob storage"], 30: ["s3","amazon s3"], 10: ["aws s3"] } },
+  { text: "Name a type of malware", tiers: { 100: ["bootkit","fileless malware","polymorphic virus"], 85: ["rootkit","keylogger","spyware","adware"], 60: ["trojan","worm","ransomware"], 30: ["virus"], 10: ["malware"] } },
+  { text: "Name a PowerShell cmdlet", tiers: { 100: ["get-winevent","get-itemproperty"], 85: ["get-childitem","set-executionpolicy","invoke-command"], 60: ["get-process","get-service","stop-service"], 30: ["get-help","get-command"], 10: ["dir"] } },
+  { text: "Name a core cybersecurity principle or concept", tiers: { 100: ["air gap","defense in depth","zero trust architecture"], 85: ["least privilege","separation of duties","need to know"], 60: ["cia triad","multi-factor authentication","encryption"], 30: ["firewall","antivirus","strong password"], 10: ["password"] } },
+  { text: "Name a Linux distribution", tiers: { 100: ["nixos","gentoo","slackware","alpine linux"], 85: ["arch linux","fedora","opensuse","kali linux"], 60: ["centos","red hat","debian"], 30: ["ubuntu","mint"], 10: ["linux"] } },
+  { text: "Name a networking protocol", tiers: { 100: ["sctp","quic","bgp","ospf"], 85: ["https","ssh","dns","dhcp"], 60: ["tcp","udp","ip","ftp"], 30: ["http"], 10: ["tcp"] } },
+  { text: "Name a way to exit the vim editor", tiers: { 100: ["zz","zq",":x"], 85: [":wq!",":q!"], 60: [":wq",":q"], 30: [":exit"], 10: ["quit"] } },
+  { text: "Name a cloud computing service model", tiers: { 100: ["faas","baas","caas","mbaas"], 85: ["serverless","function as a service"], 60: ["iaas","paas","saas"], 30: ["infrastructure as a service"], 10: ["saas","cloud"] } },
+  { text: "Name a tool commonly used for penetration testing or security scanning", tiers: { 100: ["sqlmap","aircrack-ng","openvas","nikto"], 85: ["burp suite","nessus","metasploit","wireshark"], 60: ["nmap","john the ripper","hydra"], 30: ["nmap","wireshark"], 10: ["antivirus"] } }
+  // ===== END NEW PROMPTS =====
   // ===== END NEW PROMPTS =====
 ];
 
